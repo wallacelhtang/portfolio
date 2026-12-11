@@ -85,6 +85,15 @@ class WebsiteTests(unittest.TestCase):
         self.assertEqual(self.request("/", "HEAD")["raw"], b"")
         self.assertIn("Content-Security-Policy", self.request("/")["headers"])
 
+    def test_blog_redirect_and_styled_404_shell(self):
+        redirect = self.request("/blog")
+        self.assertEqual(redirect["status"], 308)
+        self.assertEqual(redirect["headers"]["Location"], "/writing")
+        missing = self.request("/not-a-real-page")
+        self.assertEqual(missing["status"], 404)
+        self.assertIn(b'Main navigation', missing["raw"])
+        self.assertIn(b'/app.js', missing["raw"])
+
     def test_script_text_is_stored_as_data_not_html(self):
         text = '<script>alert("hello")</script>'
         self.assertEqual(self.request(method="POST", body={"message": text})["status"], 201)

@@ -1327,3 +1327,159 @@ body:has(dialog[open]) {
     animation: none !important;
   }
 }
+
+/* Quiet, generous hit areas without making the type or layout louder. */
+.back-link,
+.project-links a,
+#toggle-drawing,
+#clear-draft,
+#undo-drawing,
+#clear-drawing {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 8px;
+}
+.back-link {
+  margin-left: -8px;
+}
+.project-links {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.project-links a {
+  border-bottom-color: transparent;
+}
+.project-links a:hover,
+.back-link:hover,
+.text-button:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.filters button {
+  min-height: 40px;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.filters button:hover {
+  color: var(--ink);
+  background: var(--board);
+}
+.post-meta {
+  white-space: nowrap;
+}
+.editor-actions {
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.editor-actions .small-muted {
+  margin-left: auto;
+}
+.drawing-toolbar {
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.drawing-toolbar > button {
+  min-width: 44px;
+}
+.pen-colors {
+  gap: 3px;
+}
+.pen {
+  min-width: 32px;
+  min-height: 36px;
+}
+dialog {
+  overscroll-behavior: contain;
+  scroll-padding: 20px;
+}
+.dialog-bottom {
+  padding-bottom: 4px;
+}
+.not-found {
+  min-height: 55vh;
+}
+.not-found .primary-button {
+  margin-top: 28px;
+  text-decoration: none;
+}
+.sticky {
+  height: clamp(210px, 25vw, 265px);
+  aspect-ratio: auto;
+}
+.sticky .note-text {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #34332f55 transparent;
+}
+.sticky .note-text.long {
+  font-size: 19px;
+  line-height: 1.15;
+}
+.sticky .note-text:focus-visible {
+  outline: 2px solid #34332f;
+  outline-offset: 3px;
+}
+.sticky:has(.long) .note-drawing {
+  flex: 0 0 65px;
+}
+.remove-note {
+  width: 40px;
+  height: 40px;
+  font-size: 19px;
+  top: -7px;
+  right: -7px;
+  background: var(--yellow);
+  border: 1px solid #34332f55;
+  border-radius: 50%;
+  z-index: 2;
+  color: #34332f;
+  line-height: 1;
+}
+.remove-note:hover {
+  background: #f8f7f3;
+}
+@media (hover: none), (pointer: coarse) {
+  .remove-note {
+    opacity: 1;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+@media (max-width: 700px) {
+  .sticky {
+    height: clamp(195px, 40vw, 250px);
+  }
+}
+@media (max-width: 450px) {
+  .sticky {
+    height: clamp(180px, 49vw, 220px);
+  }
+  .sticky .note-text.long {
+    font-size: 17px;
+  }
+  dialog {
+    max-height: calc(100dvh - 24px);
+    padding-bottom: 24px;
+  }
+  .dialog-bottom {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .dialog-bottom p {
+    max-width: none;
+    flex: 1 1 125px;
+  }
+  .dialog-bottom .primary-button {
+    min-height: 44px;
+  }
+  .editor-actions .small-muted {
+    flex-basis: 100%;
+    max-width: none;
+    text-align: left;
+  }
+}

@@ -49,7 +49,11 @@ function articlePage() {
 }
 
 function renderPage(moveFocus = false) {
-  const path = location.pathname.replace(/\/$/, "") || "/";
+  let path = location.pathname.replace(/\/$/, "") || "/";
+  if (path === "/blog") {
+    history.replaceState({}, "", "/writing");
+    path = "/writing";
+  }
   notesRequest++;
   let page = "home";
   if (path === "/writing/leaving-the-door-open") {
@@ -62,12 +66,17 @@ function renderPage(moveFocus = false) {
     document.title = "Writing — Wallace Tang";
   } else if (path === "/showcase") {
     main.innerHTML = showcasePage();
+    applyShowcaseFilter();
     page = "showcase";
     document.title = "Showcase — Wallace Tang";
-  } else {
+  } else if (path === "/") {
     main.innerHTML = homePage();
     document.title = "Wallace Tang — come on in";
     loadNotes();
+  } else {
+    page = "not-found";
+    main.innerHTML = `<section class="page-heading not-found"><span class="eyebrow">404 / A WRONG TURN</span><h1>A little <em>lost?</em></h1><p>This corner doesn't exist, but the door is still open.</p><a class="primary-button" href="/">Back to the front door <span aria-hidden="true">↗</span></a></section>`;
+    document.title = "A little lost? — Wallace Tang";
   }
   document.querySelectorAll("[data-page]").forEach((link) => {
     if (link.dataset.page === page) link.setAttribute("aria-current", "page");
@@ -99,7 +108,10 @@ document.addEventListener("click", (event) => {
       )
     ) {
       event.preventDefault();
-      history.pushState({}, "", url.pathname);
+      // Clicking the current navigation item must not trap Back in duplicates.
+      if (url.pathname === (location.pathname.replace(/\/$/, "") || "/"))
+        return;
+      history.pushState({}, "", url.pathname + url.search);
       renderPage(true);
       return;
     }
@@ -108,18 +120,28 @@ document.addEventListener("click", (event) => {
   if (event.target.closest("#refresh-board")) loadNotes();
   const filter = event.target.closest("[data-filter]");
   if (filter) {
-    document
-      .querySelectorAll("[data-filter]")
-      .forEach((button) =>
-        button.setAttribute("aria-pressed", String(button === filter)),
-      );
-    document.querySelectorAll("[data-category]").forEach((item) => {
-      item.hidden =
-        filter.dataset.filter !== "all" &&
-        item.dataset.category !== filter.dataset.filter;
-    });
+    const url = new URL(location.href);
+    if (filter.dataset.filter === "all") url.searchParams.delete("view");
+    else url.searchParams.set("view", filter.dataset.filter);
+    history.replaceState({}, "", url.pathname + url.search);
+    applyShowcaseFilter();
   }
 });
+function applyShowcaseFilter() {
+  const value = new URL(location.href).searchParams.get("view");
+  const selected = ["projects", "photos"].includes(value) ? value : "all";
+  document
+    .querySelectorAll("[data-filter]")
+    .forEach((button) =>
+      button.setAttribute(
+        "aria-pressed",
+        String(button.dataset.filter === selected),
+      ),
+    );
+  document.querySelectorAll("[data-category]").forEach((item) => {
+    item.hidden = selected !== "all" && item.dataset.category !== selected;
+  });
+}
 window.addEventListener("popstate", () => renderPage(true));
 
 function setTheme(dark) {
@@ -185,6 +207,16 @@ function noteElement(note, index) {
     const message = document.createElement("p");
     message.className = `note-text${note.message.length > 95 ? " long" : ""}`;
     message.textContent = note.message;
+    if (note.message.length > 95 || note.message.split("\n").length > 5) {
+      message.classList.add("long");
+      message.tabIndex = 0;
+      message.setAttribute("role", "region");
+      message.setAttribute(
+        "aria-label",
+        `Note by ${note.author}. Scroll to read the full message.`,
+      );
+      message.title = "Scroll to read the full message";
+    }
     article.append(message);
   }
   const signature = document.createElement("div");
@@ -219,9 +251,9 @@ function noteElement(note, index) {
         storage.set("wallace-own-notes", ownNotes);
         await loadNotes();
         if (restoreFocus) {
-          document
-            .querySelector("#notes-grid [data-new-note]")
-            ?.focus({ preventScroll: true });
+          const tile = document.querySelector("#notes-grid [data-new-note]");
+          tile?.focus({ preventScroll: true });
+          tile?.scrollIntoView({ block: "nearest", behavior: "instant" });
         }
         toast("Note taken down.");
       } catch (error) {
@@ -285,7 +317,7 @@ async function loadNotes({ background = false } = {}) {
   }
 }
 
-function openNote() {
+function clearDraft() {
   form.reset();
   strokes = [];
   activeStroke = null;
@@ -295,9 +327,17 @@ function openNote() {
   document.querySelector("#editor-paper").className = "editor-paper yellow";
   document.querySelector("#char-count").textContent = "0 / 280";
   document.querySelector("#form-error").textContent = "";
+}
+function openNote() {
+  document.querySelector("#form-error").textContent = "";
+  redraw();
   dialog.showModal();
   document.querySelector("#note-message").focus();
 }
+document.querySelector("#clear-draft").addEventListener("click", () => {
+  clearDraft();
+  document.querySelector("#note-message").focus();
+});
 document
   .querySelector("#close-dialog")
   .addEventListener("click", () => dialog.close());
@@ -410,6 +450,7 @@ form.addEventListener("submit", async (event) => {
   if (!message && !strokes.length) {
     error.textContent =
       "A blank note is a little mysterious. Add a few words or a doodle.";
+    document.querySelector("#submit-note").scrollIntoView({ block: "nearest" });
     return;
   }
   error.textContent = "";
@@ -431,6 +472,7 @@ form.addEventListener("submit", async (event) => {
       throw new Error(result.error || "That didn’t stick. Please try again.");
     ownNotes[result.id] = result.deleteToken;
     storage.set("wallace-own-notes", ownNotes);
+    clearDraft();
     dialog.close();
     await loadNotes();
     toast("A little piece of you, on the door. Thank you.");
