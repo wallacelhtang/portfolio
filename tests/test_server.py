@@ -92,7 +92,7 @@ class WebsiteTests(unittest.TestCase):
         missing = self.request("/not-a-real-page")
         self.assertEqual(missing["status"], 404)
         self.assertIn(b'Main navigation', missing["raw"])
-        self.assertIn(b'/app.js', missing["raw"])
+        self.assertIn(b'/site.js', missing["raw"])
 
     def test_script_text_is_stored_as_data_not_html(self):
         text = '<script>alert("hello")</script>'

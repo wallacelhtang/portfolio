@@ -1,0 +1,6 @@
+{
+  "posts": [{"slug":"leaving-the-door-open","title":"Leaving the door open.","date":"2026-12-10","description":"A first note on making a small, more personal place on the internet.","kind":"Site note"}],
+  "books": [{"slug":"a-small-website","title":"A small website, from the inside.","date":"2026-12-11","description":"A field guide to the pages, the shared board, and getting this site onto its own domain.","kind":"Field guide"}],
+  "notes": [{"slug":"web-foundations","title":"The web, in a few notes","category":"Making things","code":"WEB 01","description":"HTML, CSS, JavaScript, and the difference between a page and its server."},{"slug":"guestbook-design","title":"How a little guestbook works","category":"Making things","code":"WEB 02","description":"Shared state, drawing strokes, deletion keys, and keeping visitor notes safe."},{"slug":"launch-checklist","title":"A domain launch checklist","category":"Reference","code":"REF 01","description":"A practical checklist for persistent hosting, DNS, HTTPS, and backups."}],
+  "photos": []
+}

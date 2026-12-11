@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{description}}"><meta name="theme-color" content="#fafaf8">
+  <meta property="og:title" content="{{title}}"><meta property="og:description" content="{{description}}"><meta property="og:type" content="{{ogtype}}"><meta property="og:url" content="{{canonical}}">
+  <title>{{title}}</title><link rel="canonical" href="{{canonical}}">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="Wallace Tang — writing" href="/feed.xml">
+  <script src="/theme.js"></script><link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/board.css">
+  <script src="/site.js" defer></script><script src="/board.js" defer></script>
+</head>
+<body data-page="{{page}}">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="site">
+  <header class="site-header"><a class="wordmark" href="/" aria-label="Wallace Tang home">W<span>.</span></a>
+    <nav aria-label="Main navigation">{{nav}}</nav>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch theme">☼</button>
+  </header>
+  <main id="main" tabindex="-1">{{main}}</main>
+  <footer class="site-footer"><nav aria-label="Social and contact links"><a href="mailto:wallacelhtang@gmail.com">Email ↗</a><a href="https://github.com/wallacelhtang" rel="noreferrer" target="_blank">GitHub ↗</a><a href="/door">Leave a note</a></nav><a href="/feed.xml">RSS</a><p>A small, independent corner of the internet.</p></footer>
+</div>
+{{board}}
+<div id="note-tooltip" role="tooltip" hidden></div>
+<dialog id="photo-dialog" aria-labelledby="photo-caption"><button type="button" id="close-photo" aria-label="Close photo">×</button><figure><img id="lightbox-image" alt=""><figcaption id="photo-caption"></figcaption></figure><div class="lightbox-controls"><button id="previous-photo" type="button" aria-label="Previous photo">← Previous</button><span id="photo-position" aria-live="polite"></span><button id="next-photo" type="button" aria-label="Next photo">Next →</button></div></dialog>
+</body></html>
