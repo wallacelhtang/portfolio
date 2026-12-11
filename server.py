@@ -11,10 +11,12 @@ import sqlite3
 import time
 from http.cookies import SimpleCookie
 from urllib.parse import urlsplit
+from build import build_site
 
 ROOT = Path(__file__).resolve().parent
 STATIC = ROOT / "public"
 COLORS = {"yellow", "pink", "blue", "green"}
+PAGES = build_site()
 
 
 class Website:
@@ -117,10 +119,10 @@ class Website:
                 return respond("405 Method Not Allowed", "Method not allowed.", "text/plain; charset=utf-8", [("Allow", "GET, HEAD")])
             if path.rstrip("/") == "/blog":
                 return respond("308 Permanent Redirect", b"", "text/html; charset=utf-8", [("Location", "/writing")])
-            pages = {"/": "index.html", "/writing": "index.html", "/showcase": "index.html", "/writing/leaving-the-door-open": "index.html"}
-            filename = (STATIC / pages.get(path.rstrip("/") or "/", path.lstrip("/"))).resolve()
+            normalized = path.rstrip("/") or "/"
+            filename = (STATIC / ("generated/" + PAGES[normalized] if normalized in PAGES else path.lstrip("/"))).resolve()
             if not filename.is_relative_to(STATIC) or not filename.is_file():
-                return respond("404 Not Found", (STATIC / "index.html").read_bytes(), "text/html; charset=utf-8")
+                return respond("404 Not Found", (STATIC / "generated" / PAGES["/404"]).read_bytes(), "text/html; charset=utf-8")
             mime = mimetypes.guess_type(filename)[0] or "application/octet-stream"
             if mime.startswith("text/") or mime == "application/javascript":
                 mime += "; charset=utf-8"

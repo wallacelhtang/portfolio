@@ -2,8 +2,9 @@
 
 Personal website for [wallacetang.com](https://wallacetang.com).
 
-An intentionally small personal website: a home page with a shared dorm-door
-message board, a writing page, and a project/photo showcase. The design takes
+An intentionally small personal website: visitor-specific introductions, About,
+an original memory game, Markdown writing and books, a reference-note shelf,
+photography, projects, and a shared dorm-door message board. The design takes
 inspiration from [plett.dev](https://plett.dev)'s quiet, personal approach, but
 the code and design here are original. No copied personal content or photos.
 
@@ -20,7 +21,8 @@ Open <http://localhost:8000>. To use a different port, run
 `PORT=8080 .venv/bin/python server.py`.
 
 The server is [Waitress](https://docs.pylonsproject.org/projects/waitress/en/stable/),
-a production WSGI server. HTML, CSS and JavaScript are served directly; a small
+a production WSGI server. At startup, `build.py` generates complete HTML pages
+from original templates and Markdown, plus RSS, a sitemap and note PDFs. A small
 Python API saves text and drawing strokes in SQLite. Notes are shared between
 visitors and survive restarts. This is **not** a browser-local guestbook.
 
@@ -28,9 +30,11 @@ visitors and survive restarts. This is **not** a browser-local guestbook.
 
 | File                | What to change                                           |
 | ------------------- | -------------------------------------------------------- |
-| `public/app.js`     | Page wording, contact links, blog entries, project cards |
-| `public/style.css`  | Colors, type, layout, mobile styles                      |
-| `public/index.html` | Page metadata, navigation and note editor                |
+| `content/catalog.json` | Post, book, note and photo metadata                    |
+| `content/posts/`, `content/books/`, `content/notes/` | Markdown content          |
+| `build.py`, `templates/base.html` | Page layouts, SEO, navigation and feed       |
+| `public/site.js`, `public/site.css` | Interactions and visual design             |
+| `public/board.js`, `public/board.css`, `templates/board.html` | Shared board     |
 | `server.py`         | Shared board API, validation and storage                 |
 | `public/fonts/`     | Self-hosted Caveat font and its open font license        |
 
@@ -39,13 +43,31 @@ The showcase starts with this website as its first real project. The photos
 section is intentionally empty until Wallace supplies his own photos. Résumé
 requests open an email; no résumé PDF has been supplied. The email link currently
 uses the repository author's email, `wallacelhtang@gmail.com`; change it in
-`public/app.js` if you prefer a separate public address.
+`templates/base.html`, `build.py` and `public/site.js` if you prefer another address.
 
-To add an entry, add its article function and route in `public/app.js`, add the
-link to `writingPage()`, and add that URL to the `pages` mapping in `server.py`
-so opening the article directly also works. To add photos, put your own images
-under `public/` and replace the `photo-placeholder` in `showcasePage()` with
-images, captions and meaningful alt text.
+To add a post, book or reference note, add metadata to `content/catalog.json`
+and a matching Markdown file in its collection directory. Restart the server;
+the route, full HTML, table of contents, reading time and feed are generated.
+For notes, a short printable PDF is generated too. The included reference notes
+and field guide describe the website; they are not fabricated personal history
+or course attendance. Source Markdown is trusted repository-owner content, not
+visitor input. Keep downloadable reference notes short enough for one A4 page.
+
+To add photos, place your own images under `public/` and add objects to the
+catalog's `photos` list: `src`, `alt`, `caption`, `width`, `height`. Restart the
+server. The masonry gallery uses reserved dimensions, lazy loading and a
+keyboard-accessible lightbox. With no photos supplied, the real gallery stays
+empty; `?demo=1` explicitly previews it using original abstract illustrations,
+never pictures presented as Wallace's memories. Use local image paths for CSP.
+
+The About page uses expandable sections. Home visitor choices, Showcase
+filters, native Back navigation, notes' mouse-following/keyboard previews,
+responsive book contents, RSS at `/feed.xml`, sitemap at `/sitemap.xml`, and
+light/dark mode are implemented independently of the reference site. No source
+code, personal text, photography, PDFs or games were copied from plett.dev.
+The memory game at `/games` is original; it is not a port of plett.fun's games.
+The prior `public/index.html`, `app.js` and `style.css` are retained only for
+old cached pages during rollout; new requests use generated pages and site.js.
 
 ## Guestbook data and moderation
 

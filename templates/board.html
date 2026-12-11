@@ -1,0 +1,129 @@
+    <dialog id="note-dialog" aria-labelledby="note-title">
+      <form id="note-form">
+        <div class="dialog-heading">
+          <div>
+            <span class="eyebrow">THE DOOR IS OPEN</span>
+            <h2 id="note-title">Leave a little something.</h2>
+          </div>
+          <button
+            type="button"
+            class="close-button"
+            id="close-dialog"
+            aria-label="Close note editor"
+          >
+            ×
+          </button>
+        </div>
+        <p class="dialog-description">
+          A hello, a doodle, a passing thought. Make yourself at home.
+        </p>
+        <fieldset class="color-picker">
+          <legend>Pick your paper</legend>
+          <label class="color-option yellow" title="Butter yellow"
+            ><input type="radio" name="color" value="yellow" checked /><span
+              class="sr-only"
+              >Yellow paper</span
+            ><span class="color-check">✓</span></label
+          ><label class="color-option pink" title="Petal pink"
+            ><input type="radio" name="color" value="pink" /><span
+              class="sr-only"
+              >Pink paper</span
+            ><span class="color-check">✓</span></label
+          ><label class="color-option blue" title="Sky blue"
+            ><input type="radio" name="color" value="blue" /><span
+              class="sr-only"
+              >Blue paper</span
+            ><span class="color-check">✓</span></label
+          ><label class="color-option green" title="Sage green"
+            ><input type="radio" name="color" value="green" /><span
+              class="sr-only"
+              >Green paper</span
+            ><span class="color-check">✓</span></label
+          >
+        </fieldset>
+        <div class="editor-paper yellow" id="editor-paper">
+          <label class="sr-only" for="note-message">Your message</label
+          ><textarea
+            id="note-message"
+            name="message"
+            maxlength="280"
+            placeholder="What's on your mind?"
+            rows="3"
+          ></textarea>
+          <div id="drawing-area" hidden>
+            <canvas
+              id="drawing-canvas"
+              width="600"
+              height="360"
+              aria-label="Drawing area. Use your mouse or finger to draw, or write a message in the text field instead."
+            ></canvas>
+            <div class="drawing-toolbar">
+              <div class="pen-colors" role="group" aria-label="Pen color">
+                <button
+                  type="button"
+                  class="pen selected"
+                  data-pen="#34332f"
+                  aria-label="Charcoal pen"
+                  aria-pressed="true"
+                >
+                  ●</button
+                ><button
+                  type="button"
+                  class="pen"
+                  data-pen="#bd563b"
+                  aria-label="Terracotta pen"
+                  aria-pressed="false"
+                >
+                  ●</button
+                ><button
+                  type="button"
+                  class="pen"
+                  data-pen="#42634b"
+                  aria-label="Green pen"
+                  aria-pressed="false"
+                >
+                  ●</button
+                ><button
+                  type="button"
+                  class="pen"
+                  data-pen="#486486"
+                  aria-label="Blue pen"
+                  aria-pressed="false"
+                >
+                  ●
+                </button>
+              </div>
+              <button type="button" id="undo-drawing">Undo</button
+              ><button type="button" id="clear-drawing">Clear</button>
+            </div>
+          </div>
+          <div class="paper-bottom">
+            <label for="note-author" class="sr-only">Your name, optional</label
+            ><input
+              id="note-author"
+              name="author"
+              maxlength="32"
+              placeholder="your name (or stay a mystery)"
+            /><span id="char-count">0 / 280</span>
+          </div>
+        </div>
+        <div class="editor-actions">
+          <button type="button" id="toggle-drawing" class="text-button">
+            + Add a doodle</button
+          ><button type="button" id="clear-draft" class="text-button">
+            Clear draft</button
+          ><span class="small-muted">No account. Just a little kindness.</span>
+        </div>
+        <p class="form-error" id="form-error" role="alert"></p>
+        <div class="dialog-bottom">
+          <p>
+            This note will be public.<br />You can remove your own notes on this
+            browser.
+          </p>
+          <button class="primary-button" id="submit-note" type="submit">
+            Stick it on the door <span aria-hidden="true">↗</span>
+          </button>
+        </div>
+      </form>
+    </dialog>
+    <div class="toast" id="toast" role="status" hidden></div>
