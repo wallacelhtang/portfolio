@@ -26,13 +26,13 @@ visitors and survive restarts. This is **not** a browser-local guestbook.
 
 ## A quick tour of the code
 
-| File | What to change |
-| --- | --- |
-| `public/app.js` | Page wording, contact links, blog entries, project cards |
-| `public/style.css` | Colors, type, layout, mobile styles |
-| `public/index.html` | Page metadata, navigation and note editor |
-| `server.py` | Shared board API, validation and storage |
-| `public/fonts/` | Self-hosted Caveat font and its open font license |
+| File                | What to change                                           |
+| ------------------- | -------------------------------------------------------- |
+| `public/app.js`     | Page wording, contact links, blog entries, project cards |
+| `public/style.css`  | Colors, type, layout, mobile styles                      |
+| `public/index.html` | Page metadata, navigation and note editor                |
+| `server.py`         | Shared board API, validation and storage                 |
+| `public/fonts/`     | Self-hosted Caveat font and its open font license        |
 
 The writing page includes an initial site note, not a made-up personal biography.
 The showcase starts with this website as its first real project. The photos

@@ -1,18 +1,30 @@
-'use strict';
+"use strict";
 
-const main = document.querySelector('#main');
-const dialog = document.querySelector('#note-dialog');
-const form = document.querySelector('#note-form');
-const canvas = document.querySelector('#drawing-canvas');
-const ctx = canvas.getContext('2d');
+const main = document.querySelector("#main");
+const dialog = document.querySelector("#note-dialog");
+const form = document.querySelector("#note-form");
+const canvas = document.querySelector("#drawing-canvas");
+const ctx = canvas.getContext("2d");
 const storage = {
-  get(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } },
-  set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* The site also works without storage. */ } },
+  get(key, fallback) {
+    try {
+      return JSON.parse(localStorage.getItem(key)) ?? fallback;
+    } catch {
+      return fallback;
+    }
+  },
+  set(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+      /* The site also works without storage. */
+    }
+  },
 };
-let ownNotes = storage.get('wallace-own-notes', {});
+let ownNotes = storage.get("wallace-own-notes", {});
 let strokes = [];
 let activeStroke = null;
-let pen = '#34332f';
+let pen = "#34332f";
 let toastTimer;
 let notesRequest = 0;
 
@@ -37,169 +49,411 @@ function articlePage() {
 }
 
 function renderPage(moveFocus = false) {
-  const path = location.pathname.replace(/\/$/, '') || '/';
+  const path = location.pathname.replace(/\/$/, "") || "/";
   notesRequest++;
-  let page = 'home';
-  if (path === '/writing/leaving-the-door-open') { main.innerHTML = articlePage(); page = 'writing'; document.title = 'Leaving the door open — Wallace Tang'; }
-  else if (path === '/writing') { main.innerHTML = writingPage(); page = 'writing'; document.title = 'Writing — Wallace Tang'; }
-  else if (path === '/showcase') { main.innerHTML = showcasePage(); page = 'showcase'; document.title = 'Showcase — Wallace Tang'; }
-  else { main.innerHTML = homePage(); document.title = 'Wallace Tang — come on in'; loadNotes(); }
-  document.querySelectorAll('[data-page]').forEach(link => { if (link.dataset.page === page) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current'); });
-  if (moveFocus) { window.scrollTo(0, 0); main.focus({ preventScroll: true }); }
+  let page = "home";
+  if (path === "/writing/leaving-the-door-open") {
+    main.innerHTML = articlePage();
+    page = "writing";
+    document.title = "Leaving the door open — Wallace Tang";
+  } else if (path === "/writing") {
+    main.innerHTML = writingPage();
+    page = "writing";
+    document.title = "Writing — Wallace Tang";
+  } else if (path === "/showcase") {
+    main.innerHTML = showcasePage();
+    page = "showcase";
+    document.title = "Showcase — Wallace Tang";
+  } else {
+    main.innerHTML = homePage();
+    document.title = "Wallace Tang — come on in";
+    loadNotes();
+  }
+  document.querySelectorAll("[data-page]").forEach((link) => {
+    if (link.dataset.page === page) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
+  if (moveFocus) {
+    window.scrollTo(0, 0);
+    main.focus({ preventScroll: true });
+  }
 }
 
-document.addEventListener('click', event => {
-  const anchor = event.target.closest('a');
-  if (anchor && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0 && !anchor.target) {
+document.addEventListener("click", (event) => {
+  const anchor = event.target.closest("a");
+  if (
+    anchor &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.shiftKey &&
+    !event.altKey &&
+    event.button === 0 &&
+    !anchor.target
+  ) {
     const url = new URL(anchor.href);
-    if (url.origin === location.origin && !url.hash && ['/', '/writing', '/showcase', '/writing/leaving-the-door-open'].includes(url.pathname)) {
-      event.preventDefault(); history.pushState({}, '', url.pathname); renderPage(true); return;
+    if (
+      url.origin === location.origin &&
+      !url.hash &&
+      ["/", "/writing", "/showcase", "/writing/leaving-the-door-open"].includes(
+        url.pathname,
+      )
+    ) {
+      event.preventDefault();
+      history.pushState({}, "", url.pathname);
+      renderPage(true);
+      return;
     }
   }
-  if (event.target.closest('[data-new-note]')) openNote();
-  if (event.target.closest('#refresh-board')) loadNotes();
-  const filter = event.target.closest('[data-filter]');
+  if (event.target.closest("[data-new-note]")) openNote();
+  if (event.target.closest("#refresh-board")) loadNotes();
+  const filter = event.target.closest("[data-filter]");
   if (filter) {
-    document.querySelectorAll('[data-filter]').forEach(button => button.setAttribute('aria-pressed', String(button === filter)));
-    document.querySelectorAll('[data-category]').forEach(item => { item.hidden = filter.dataset.filter !== 'all' && item.dataset.category !== filter.dataset.filter; });
+    document
+      .querySelectorAll("[data-filter]")
+      .forEach((button) =>
+        button.setAttribute("aria-pressed", String(button === filter)),
+      );
+    document.querySelectorAll("[data-category]").forEach((item) => {
+      item.hidden =
+        filter.dataset.filter !== "all" &&
+        item.dataset.category !== filter.dataset.filter;
+    });
   }
 });
-window.addEventListener('popstate', () => renderPage(true));
+window.addEventListener("popstate", () => renderPage(true));
 
 function setTheme(dark) {
-  document.body.classList.toggle('dark', dark);
-  const toggle = document.querySelector('#theme-toggle');
-  toggle.textContent = dark ? '☾' : '☼';
-  toggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
-  document.querySelector('meta[name="theme-color"]').content = dark ? '#232622' : '#f8f7f3';
+  document.body.classList.toggle("dark", dark);
+  const toggle = document.querySelector("#theme-toggle");
+  toggle.textContent = dark ? "☾" : "☼";
+  toggle.setAttribute(
+    "aria-label",
+    dark ? "Switch to light mode" : "Switch to dark mode",
+  );
+  document.querySelector('meta[name="theme-color"]').content = dark
+    ? "#232622"
+    : "#f8f7f3";
 }
-setTheme(storage.get('wallace-dark', false));
-document.querySelector('#theme-toggle').addEventListener('click', () => { const dark = !document.body.classList.contains('dark'); setTheme(dark); storage.set('wallace-dark', dark); });
+setTheme(storage.get("wallace-dark", false));
+document.querySelector("#theme-toggle").addEventListener("click", () => {
+  const dark = !document.body.classList.contains("dark");
+  setTheme(dark);
+  storage.set("wallace-dark", dark);
+});
 
 function exampleNotes() {
-  const wrapper = document.createElement('div');
+  const wrapper = document.createElement("div");
   wrapper.innerHTML = `<article class="sticky yellow"><p class="note-text">The best part of<br>a little corner?<br>The people who<br>stop by. ☺</p><div class="note-signature"><span>— a hello from the site</span><span class="example">EXAMPLE</span></div></article><article class="sticky blue">${flower}<p class="note-text">a flower for your day.</p><div class="note-signature"><span>— a small doodle</span><span class="example">EXAMPLE</span></div></article>`;
   return [...wrapper.children];
 }
 
 function noteElement(note, index) {
-  const article = document.createElement('article');
+  const article = document.createElement("article");
   article.className = `sticky ${note.color}`;
-  article.style.setProperty('--rotation', `${[-2, 2, -1.5, 1, -3, 2.5][index % 6]}deg`);
+  article.dataset.noteId = note.id;
+  article.style.setProperty(
+    "--rotation",
+    `${[-2, 2, -1.5, 1, -3, 2.5][index % 6]}deg`,
+  );
   if (note.strokes.length) {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', '0 0 600 360'); svg.classList.add('note-drawing'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', `A doodle by ${note.author}`);
-    note.strokes.forEach(stroke => {
-      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 600 360");
+    svg.classList.add("note-drawing");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", `A doodle by ${note.author}`);
+    note.strokes.forEach((stroke) => {
+      const path = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "path",
+      );
       const points = stroke.points;
-      let data = points.map((p, i) => `${i ? 'L' : 'M'}${p[0] * 600},${p[1] * 360}`).join(' ');
+      let data = points
+        .map((p, i) => `${i ? "L" : "M"}${p[0] * 600},${p[1] * 360}`)
+        .join(" ");
       if (points.length === 1) data += ` l0.1,0.1`;
-      path.setAttribute('d', data); path.setAttribute('fill', 'none'); path.setAttribute('stroke', stroke.color); path.setAttribute('stroke-width', '4'); path.setAttribute('stroke-linecap', 'round'); path.setAttribute('stroke-linejoin', 'round'); svg.append(path);
+      path.setAttribute("d", data);
+      path.setAttribute("fill", "none");
+      path.setAttribute("stroke", stroke.color);
+      path.setAttribute("stroke-width", "4");
+      path.setAttribute("stroke-linecap", "round");
+      path.setAttribute("stroke-linejoin", "round");
+      svg.append(path);
     });
     article.append(svg);
   }
-  if (note.message) { const message = document.createElement('p'); message.className = `note-text${note.message.length > 95 ? ' long' : ''}`; message.textContent = note.message; article.append(message); }
-  const signature = document.createElement('div'); signature.className = 'note-signature';
-  const author = document.createElement('span'); author.textContent = `— ${note.author}`;
-  const date = document.createElement('time'); date.dateTime = new Date(note.created * 1000).toISOString(); date.textContent = new Date(note.created * 1000).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-  signature.append(author, date); article.append(signature);
+  if (note.message) {
+    const message = document.createElement("p");
+    message.className = `note-text${note.message.length > 95 ? " long" : ""}`;
+    message.textContent = note.message;
+    article.append(message);
+  }
+  const signature = document.createElement("div");
+  signature.className = "note-signature";
+  const author = document.createElement("span");
+  author.textContent = `— ${note.author}`;
+  const date = document.createElement("time");
+  date.dateTime = new Date(note.created * 1000).toISOString();
+  date.textContent = new Date(note.created * 1000).toLocaleDateString(
+    undefined,
+    { month: "short", day: "numeric" },
+  );
+  signature.append(author, date);
+  article.append(signature);
   if (ownNotes[note.id]) {
-    const remove = document.createElement('button'); remove.className = 'remove-note'; remove.textContent = '×'; remove.setAttribute('aria-label', 'Remove your note');
-    remove.addEventListener('click', async () => {
-      if (!window.confirm('Take your note off the door?')) return;
+    const remove = document.createElement("button");
+    remove.className = "remove-note";
+    remove.textContent = "×";
+    remove.setAttribute("aria-label", "Remove your note");
+    remove.addEventListener("click", async () => {
+      if (!window.confirm("Take your note off the door?")) return;
       remove.disabled = true;
       try {
-        const response = await fetch(`/api/notes/${note.id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${ownNotes[note.id]}` } });
-        if (!response.ok) throw new Error('Could not remove your note. Please try again.');
-        delete ownNotes[note.id]; storage.set('wallace-own-notes', ownNotes); await loadNotes(); toast('Note taken down.');
-      } catch (error) { toast(error.message); remove.disabled = false; }
-    }); article.append(remove);
+        const response = await fetch(`/api/notes/${note.id}`, {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${ownNotes[note.id]}` },
+        });
+        if (!response.ok)
+          throw new Error("Could not remove your note. Please try again.");
+        delete ownNotes[note.id];
+        storage.set("wallace-own-notes", ownNotes);
+        await loadNotes();
+        toast("Note taken down.");
+      } catch (error) {
+        toast(error.message);
+        remove.disabled = false;
+      }
+    });
+    article.append(remove);
   }
   return article;
 }
 
-async function loadNotes() {
-  const grid = document.querySelector('#notes-grid');
+async function loadNotes({ background = false } = {}) {
+  const grid = document.querySelector("#notes-grid");
   if (!grid) return;
+  // Don't rearrange a board someone is navigating with a keyboard.
+  if (background && grid.contains(document.activeElement)) return;
   const request = ++notesRequest;
-  const error = document.querySelector('#board-error');
-  const count = document.querySelector('#board-count');
-  grid.setAttribute('aria-busy', 'true');
+  const error = document.querySelector("#board-error");
+  const count = document.querySelector("#board-count");
+  grid.setAttribute("aria-busy", "true");
   try {
-    const response = await fetch('/api/notes', { cache: 'no-store' });
-    if (!response.ok) throw new Error('The board is taking a moment. Please try refreshing.');
+    const response = await fetch("/api/notes", { cache: "no-store" });
+    if (!response.ok)
+      throw new Error("The board is taking a moment. Please try refreshing.");
     const data = await response.json();
     if (request !== notesRequest) return;
+    if (background && grid.contains(document.activeElement)) return;
+    const focused = grid.contains(document.activeElement)
+      ? document.activeElement
+      : null;
+    const focusedNote = focused?.closest("[data-note-id]")?.dataset.noteId;
     grid.replaceChildren();
     data.notes.forEach((note, index) => grid.append(noteElement(note, index)));
     if (data.total < 3) grid.append(...exampleNotes());
-    const add = document.createElement('button'); add.type = 'button'; add.className = 'empty-sticky'; add.dataset.newNote = ''; add.innerHTML = '<span aria-hidden="true">+</span><span>your note goes here</span>'; grid.append(add);
-    count.textContent = `${data.total === 0 ? 'Be the first to leave a note.' : `${data.total} visitor note${data.total === 1 ? '' : 's'} on the door.`}${data.total < 3 ? ' Two examples, just to break the ice.' : data.total > 60 ? ' Showing the latest 60.' : ''}`;
+    const add = document.createElement("button");
+    add.type = "button";
+    add.className = "empty-sticky";
+    add.dataset.newNote = "";
+    add.innerHTML =
+      '<span aria-hidden="true">+</span><span>your note goes here</span>';
+    grid.append(add);
+    if (focused) {
+      const target = focusedNote
+        ? grid.querySelector(`[data-note-id="${focusedNote}"] .remove-note`)
+        : add;
+      (target || add).focus({ preventScroll: true });
+    }
+    count.textContent = `${data.total === 0 ? "Be the first to leave a note." : `${data.total} visitor note${data.total === 1 ? "" : "s"} on the door.`}${data.total < 3 ? " Two examples, just to break the ice." : data.total > 60 ? " Showing the latest 60." : ""}`;
     error.hidden = true;
   } catch (failure) {
     if (request !== notesRequest) return;
-    error.textContent = failure.message || 'The board is unavailable. Please try refreshing.'; error.hidden = false;
-    count.textContent = 'Couldn’t open the board. Your notes have not been changed.';
+    error.textContent =
+      failure.message || "The board is unavailable. Please try refreshing.";
+    error.hidden = false;
+    count.textContent =
+      "Couldn’t open the board. Your notes have not been changed.";
     if (!grid.children.length) grid.append(...exampleNotes());
-  } finally { if (request === notesRequest) grid.setAttribute('aria-busy', 'false'); }
+  } finally {
+    if (request === notesRequest) grid.setAttribute("aria-busy", "false");
+  }
 }
 
 function openNote() {
-  form.reset(); strokes = []; activeStroke = null; redraw();
-  document.querySelector('#drawing-area').hidden = true;
-  document.querySelector('#toggle-drawing').textContent = '+ Add a doodle';
-  document.querySelector('#editor-paper').className = 'editor-paper yellow';
-  document.querySelector('#char-count').textContent = '0 / 280';
-  document.querySelector('#form-error').textContent = '';
-  dialog.showModal(); document.querySelector('#note-message').focus();
+  form.reset();
+  strokes = [];
+  activeStroke = null;
+  redraw();
+  document.querySelector("#drawing-area").hidden = true;
+  document.querySelector("#toggle-drawing").textContent = "+ Add a doodle";
+  document.querySelector("#editor-paper").className = "editor-paper yellow";
+  document.querySelector("#char-count").textContent = "0 / 280";
+  document.querySelector("#form-error").textContent = "";
+  dialog.showModal();
+  document.querySelector("#note-message").focus();
 }
-document.querySelector('#close-dialog').addEventListener('click', () => dialog.close());
-dialog.addEventListener('click', event => { if (event.target !== dialog) return; const box = dialog.getBoundingClientRect(); if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialog.close(); });
-form.addEventListener('change', event => { if (event.target.name === 'color') document.querySelector('#editor-paper').className = `editor-paper ${event.target.value}`; });
-document.querySelector('#note-message').addEventListener('input', event => { document.querySelector('#char-count').textContent = `${event.target.value.length} / 280`; });
-document.querySelector('#toggle-drawing').addEventListener('click', () => {
-  const area = document.querySelector('#drawing-area');
+document
+  .querySelector("#close-dialog")
+  .addEventListener("click", () => dialog.close());
+dialog.addEventListener("click", (event) => {
+  if (event.target !== dialog) return;
+  const box = dialog.getBoundingClientRect();
+  if (
+    event.clientX < box.left ||
+    event.clientX > box.right ||
+    event.clientY < box.top ||
+    event.clientY > box.bottom
+  )
+    dialog.close();
+});
+form.addEventListener("change", (event) => {
+  if (event.target.name === "color")
+    document.querySelector("#editor-paper").className =
+      `editor-paper ${event.target.value}`;
+});
+document.querySelector("#note-message").addEventListener("input", (event) => {
+  document.querySelector("#char-count").textContent =
+    `${event.target.value.length} / 280`;
+});
+document.querySelector("#toggle-drawing").addEventListener("click", () => {
+  const area = document.querySelector("#drawing-area");
   area.hidden = !area.hidden;
-  document.querySelector('#toggle-drawing').textContent = area.hidden ? '+ Add a doodle' : '− Hide doodle tools';
+  document.querySelector("#toggle-drawing").textContent = area.hidden
+    ? "+ Add a doodle"
+    : "− Hide doodle tools";
 });
-document.querySelectorAll('[data-pen]').forEach(button => button.addEventListener('click', () => {
-  pen = button.dataset.pen;
-  document.querySelectorAll('[data-pen]').forEach(item => { item.classList.toggle('selected', item === button); item.setAttribute('aria-pressed', String(item === button)); });
-}));
+document.querySelectorAll("[data-pen]").forEach((button) =>
+  button.addEventListener("click", () => {
+    pen = button.dataset.pen;
+    document.querySelectorAll("[data-pen]").forEach((item) => {
+      item.classList.toggle("selected", item === button);
+      item.setAttribute("aria-pressed", String(item === button));
+    });
+  }),
+);
 function redraw() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  strokes.forEach(stroke => { ctx.strokeStyle = stroke.color; ctx.beginPath(); stroke.points.forEach((p, i) => { if (!i) ctx.moveTo(p[0] * 600, p[1] * 360); else ctx.lineTo(p[0] * 600, p[1] * 360); }); if (stroke.points.length === 1) { const p = stroke.points[0]; ctx.lineTo(p[0] * 600 + .1, p[1] * 360 + .1); } ctx.stroke(); });
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.lineWidth = 4;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  strokes.forEach((stroke) => {
+    ctx.strokeStyle = stroke.color;
+    ctx.beginPath();
+    stroke.points.forEach((p, i) => {
+      if (!i) ctx.moveTo(p[0] * 600, p[1] * 360);
+      else ctx.lineTo(p[0] * 600, p[1] * 360);
+    });
+    if (stroke.points.length === 1) {
+      const p = stroke.points[0];
+      ctx.lineTo(p[0] * 600 + 0.1, p[1] * 360 + 0.1);
+    }
+    ctx.stroke();
+  });
 }
-function pointerPoint(event) { const r = canvas.getBoundingClientRect(); return [Math.max(0, Math.min(1, (event.clientX - r.left) / r.width)), Math.max(0, Math.min(1, (event.clientY - r.top) / r.height))].map(v => Math.round(v * 10000) / 10000); }
-canvas.addEventListener('pointerdown', event => {
+function pointerPoint(event) {
+  const r = canvas.getBoundingClientRect();
+  return [
+    Math.max(0, Math.min(1, (event.clientX - r.left) / r.width)),
+    Math.max(0, Math.min(1, (event.clientY - r.top) / r.height)),
+  ].map((v) => Math.round(v * 10000) / 10000);
+}
+canvas.addEventListener("pointerdown", (event) => {
   if (event.button !== 0 || activeStroke) return;
-  if (strokes.length >= 100 || strokes.reduce((n, s) => n + s.points.length, 0) >= 3000) { toast('A full little canvas! Undo or clear to keep drawing.'); return; }
-  activeStroke = { color: pen, points: [pointerPoint(event)] }; strokes.push(activeStroke); canvas.setPointerCapture(event.pointerId); redraw();
+  if (
+    strokes.length >= 100 ||
+    strokes.reduce((n, s) => n + s.points.length, 0) >= 3000
+  ) {
+    toast("A full little canvas! Undo or clear to keep drawing.");
+    return;
+  }
+  activeStroke = { color: pen, points: [pointerPoint(event)] };
+  strokes.push(activeStroke);
+  canvas.setPointerCapture(event.pointerId);
+  redraw();
 });
-canvas.addEventListener('pointermove', event => {
-  if (!activeStroke || strokes.reduce((n, s) => n + s.points.length, 0) >= 3000) return;
-  const next = pointerPoint(event); const previous = activeStroke.points.at(-1);
-  if (Math.hypot(next[0] - previous[0], next[1] - previous[1]) > .003) { activeStroke.points.push(next); redraw(); }
+canvas.addEventListener("pointermove", (event) => {
+  if (!activeStroke || strokes.reduce((n, s) => n + s.points.length, 0) >= 3000)
+    return;
+  const next = pointerPoint(event);
+  const previous = activeStroke.points.at(-1);
+  if (Math.hypot(next[0] - previous[0], next[1] - previous[1]) > 0.003) {
+    activeStroke.points.push(next);
+    redraw();
+  }
 });
-function endStroke() { activeStroke = null; }
-canvas.addEventListener('pointerup', endStroke); canvas.addEventListener('pointercancel', endStroke); canvas.addEventListener('lostpointercapture', endStroke);
-document.querySelector('#undo-drawing').addEventListener('click', () => { strokes.pop(); redraw(); });
-document.querySelector('#clear-drawing').addEventListener('click', () => { strokes = []; redraw(); });
+function endStroke() {
+  activeStroke = null;
+}
+canvas.addEventListener("pointerup", endStroke);
+canvas.addEventListener("pointercancel", endStroke);
+canvas.addEventListener("lostpointercapture", endStroke);
+document.querySelector("#undo-drawing").addEventListener("click", () => {
+  strokes.pop();
+  redraw();
+});
+document.querySelector("#clear-drawing").addEventListener("click", () => {
+  strokes = [];
+  redraw();
+});
 
-form.addEventListener('submit', async event => {
-  event.preventDefault(); const error = document.querySelector('#form-error'); const submit = document.querySelector('#submit-note');
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const error = document.querySelector("#form-error");
+  const submit = document.querySelector("#submit-note");
   const message = form.elements.message.value.trim();
-  if (!message && !strokes.length) { error.textContent = 'A blank note is a little mysterious. Add a few words or a doodle.'; return; }
-  error.textContent = ''; submit.disabled = true; submit.textContent = 'Sticking…';
+  if (!message && !strokes.length) {
+    error.textContent =
+      "A blank note is a little mysterious. Add a few words or a doodle.";
+    return;
+  }
+  error.textContent = "";
+  submit.disabled = true;
+  submit.textContent = "Sticking…";
   try {
-    const response = await fetch('/api/notes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message, author: form.elements.author.value.trim(), color: form.elements.color.value, strokes }) });
-    const result = await response.json(); if (!response.ok) throw new Error(result.error || 'That didn’t stick. Please try again.');
-    ownNotes[result.id] = result.deleteToken; storage.set('wallace-own-notes', ownNotes);
-    dialog.close(); await loadNotes(); toast('A little piece of you, on the door. Thank you.');
-  } catch (failure) { error.textContent = failure.message || 'Couldn’t reach the door. Your note is still here; please try again.'; }
-  finally { submit.disabled = false; submit.innerHTML = 'Stick it on the door <span aria-hidden="true">↗</span>'; }
+    const response = await fetch("/api/notes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message,
+        author: form.elements.author.value.trim(),
+        color: form.elements.color.value,
+        strokes,
+      }),
+    });
+    const result = await response.json();
+    if (!response.ok)
+      throw new Error(result.error || "That didn’t stick. Please try again.");
+    ownNotes[result.id] = result.deleteToken;
+    storage.set("wallace-own-notes", ownNotes);
+    dialog.close();
+    await loadNotes();
+    toast("A little piece of you, on the door. Thank you.");
+  } catch (failure) {
+    error.textContent =
+      failure.message ||
+      "Couldn’t reach the door. Your note is still here; please try again.";
+  } finally {
+    submit.disabled = false;
+    submit.innerHTML =
+      'Stick it on the door <span aria-hidden="true">↗</span>';
+  }
 });
 
-function toast(message) { const element = document.querySelector('#toast'); clearTimeout(toastTimer); element.textContent = message; element.hidden = false; toastTimer = setTimeout(() => { element.hidden = true; }, 4500); }
-setInterval(() => { if (!document.hidden && !dialog.open && (location.pathname === '/' || location.pathname === '')) loadNotes(); }, 30000);
+function toast(message) {
+  const element = document.querySelector("#toast");
+  clearTimeout(toastTimer);
+  element.textContent = message;
+  element.hidden = false;
+  toastTimer = setTimeout(() => {
+    element.hidden = true;
+  }, 4500);
+}
+setInterval(() => {
+  if (
+    !document.hidden &&
+    !dialog.open &&
+    (location.pathname === "/" || location.pathname === "")
+  )
+    loadNotes({ background: true });
+}, 30000);
 renderPage();
