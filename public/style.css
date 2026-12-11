@@ -1406,11 +1406,11 @@ dialog {
   margin-top: 28px;
   text-decoration: none;
 }
-.sticky {
+.sticky:has(.long) {
   height: clamp(210px, 25vw, 265px);
   aspect-ratio: auto;
 }
-.sticky .note-text {
+.sticky .note-text.long {
   min-height: 0;
   overflow-y: auto;
   scrollbar-width: thin;
@@ -1426,6 +1426,9 @@ dialog {
 }
 .sticky:has(.long) .note-drawing {
   flex: 0 0 65px;
+}
+.sticky:has(.note-drawing) .note-text.long {
+  flex: 1;
 }
 .remove-note {
   width: 40px;
@@ -1451,12 +1454,12 @@ dialog {
   }
 }
 @media (max-width: 700px) {
-  .sticky {
+  .sticky:has(.long) {
     height: clamp(195px, 40vw, 250px);
   }
 }
 @media (max-width: 450px) {
-  .sticky {
+  .sticky:has(.long) {
     height: clamp(180px, 49vw, 220px);
   }
   .sticky .note-text.long {
