@@ -458,7 +458,7 @@ dialog::backdrop { background: #1118; backdrop-filter: blur(3px); }
   .empty-sticky { aspect-ratio: .9; }
   .empty-sticky span:nth-child(2) { font-size: 20px; }
   #note-dialog { padding: 25px 20px; max-width: calc(100vw - 20px); }
-  .dialog-top h2 { font-size: 24px; }
+  .dialog-heading h2 { font-size: 24px; }
   .dialog-description { font-size: 11px; }
   .editor-paper { padding: 15px; }
   .editor-paper textarea { font-size: 25px; }

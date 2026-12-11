@@ -28,6 +28,7 @@ let activeStroke = null;
 let pen = "#34332f";
 let toastTimer;
 let notesRequest = 0;
+const flower = `<svg class="note-drawing" viewBox="0 0 180 125" fill="none" role="img" aria-label="An example hand-drawn flower"><path d="M90 112V67m0 28q-24 0-27-20 22 0 27 20m0-12q20 0 25-17-20 1-25 17" stroke="#42634b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 39c-27-25-41 7-15 16-29 8-11 32 10 18-4 29 28 27 24 0 24 16 40-12 14-20 26-13 6-38-13-18 3-26-25-27-20 4Z" stroke="#486486" stroke-width="2"/><circle cx="91" cy="54" r="12" fill="#f2e7a7" stroke="#486486" stroke-width="1.5"/></svg>`;
 
 function exampleNotes() {
   const wrapper = document.createElement("div");
