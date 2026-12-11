@@ -279,7 +279,7 @@ h1 em {
   transform: translateY(-2px);
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--bg);
 }
 .primary-button span {
   font-size: 18px;
@@ -876,11 +876,14 @@ dialog::backdrop {
     cursive;
   padding: 0;
 }
-.editor-paper textarea:focus {
-  outline: 0;
+.editor-paper textarea:focus-visible,
+.paper-bottom input:focus-visible {
+  outline-color: #34332f;
 }
-.editor-paper textarea::placeholder {
-  color: #34332f70;
+.editor-paper textarea::placeholder,
+.paper-bottom input::placeholder {
+  color: #605e52;
+  opacity: 1;
 }
 .paper-bottom {
   display: flex;
@@ -899,13 +902,10 @@ dialog::backdrop {
   color: #34332f;
   padding: 4px 0;
 }
-.paper-bottom input::placeholder {
-  color: #34332f80;
-}
 #char-count {
   font: 9px var(--mono);
   white-space: nowrap;
-  color: #34332f80;
+  color: #605e52;
 }
 .editor-actions {
   display: flex;
