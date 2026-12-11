@@ -75,6 +75,7 @@ function hidePreview() {
 }
 document.querySelectorAll('[data-preview]').forEach(link => {
   function show(event) {
+    previewOwner?.removeAttribute('aria-describedby');
     previewOwner = link;
     tooltip.textContent = link.dataset.preview;
     tooltip.hidden = false;
