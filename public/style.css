@@ -385,6 +385,8 @@ h1 em {
   color: #605e52;
 }
 .note-signature .example {
+  white-space: nowrap;
+  flex-shrink: 0;
   font-size: 8px;
   letter-spacing: 0.5px;
 }

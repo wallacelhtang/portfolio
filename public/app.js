@@ -205,6 +205,7 @@ function noteElement(note, index) {
     remove.textContent = "×";
     remove.setAttribute("aria-label", "Remove your note");
     remove.addEventListener("click", async () => {
+      const restoreFocus = document.activeElement === remove;
       if (!window.confirm("Take your note off the door?")) return;
       remove.disabled = true;
       try {
@@ -217,6 +218,11 @@ function noteElement(note, index) {
         delete ownNotes[note.id];
         storage.set("wallace-own-notes", ownNotes);
         await loadNotes();
+        if (restoreFocus) {
+          document
+            .querySelector("#notes-grid [data-new-note]")
+            ?.focus({ preventScroll: true });
+        }
         toast("Note taken down.");
       } catch (error) {
         toast(error.message);
